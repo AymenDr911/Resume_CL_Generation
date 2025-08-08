@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Job Application Assistant</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for Inter font and general body */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* Light gray background */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Align to top for better content flow */
+            min-height: 100vh;
+            padding: 2rem 1rem; /* Add padding for mobile responsiveness */
+            box-sizing: border-box;
+        }
+        /* Custom scrollbar for textareas */
+        textarea::-webkit-scrollbar {
+            width: 8px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        /* Styles for CV sections to mimic the model's structure */
+        .cv-section-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 2px solid #3b82f6; /* Blue border for section titles */
+            padding-bottom: 0.25rem;
+            margin-bottom: 0.75rem;
+            font-size: 1.125rem; /* text-lg */
+            color: #1f2937; /* gray-900 */
+        }
+        .cv-item-title {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+            color: #374151; /* gray-700 */
+        }
+        .cv-item-subtitle {
+            font-style: italic;
+            color: #4b5563; /* gray-600 */
+            margin-bottom: 0.25rem;
+        }
+        .cv-item-date-location {
+            font-size: 0.875rem; /* text-sm */
+            color: #6b7280; /* gray-500 */
+            margin-bottom: 0.5rem;
+        }
+        .cv-bullet-point {
+            list-style-type: disc;
+            margin-left: 1.25rem; /* pl-5 */
+            margin-bottom: 0.25rem;
+            color: #374151; /* gray-700 */
+        }
+        .cv-content p {
+            margin-bottom: 0.5rem;
+        }
+        .cv-content ul {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="container mx-auto p-6 bg-white shadow-lg rounded-xl max-w-4xl w-full">
+        <h1 class="text-4xl font-extrabold text-gray-800 mb-8 text-center">
+            <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">
+                AI Job Application Assistant
+            </span>
+        </h1>
+
+        <!-- Tab Navigation -->
+        <div class="flex justify-center mb-6">
+            <button id="coverLetterTab" class="px-6 py-3 rounded-t-lg font-semibold text-lg transition-colors duration-200 bg-blue-500 text-white">
+                Cover Letter Generator
+            </button>
+            <button id="cvGeneratorTab" class="px-6 py-3 rounded-t-lg font-semibold text-lg transition-colors duration-200 bg-gray-200 text-gray-700 hover:bg-gray-300">
+                CV Generator
+            </button>
+        </div>
+
+        <!-- Cover Letter Generator Section -->
+        <div id="coverLetterSection" class="tab-content">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <div>
+                    <label for="jobDescription" class="block text-gray-700 text-sm font-semibold mb-2">
+                        Job Description <span class="text-red-500">*</span>
+                        <span class="text-gray-500 text-xs">(Paste the full job description text here)</span>
+                    </label>
+                    <textarea id="jobDescription" rows="10" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out shadow-sm" placeholder="Paste the full job description text here..."></textarea>
+                    <button id="summarizeJobBtn" class="mt-3 w-full bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition duration-300 ease-in-out shadow-md">
+                        Summarize Job Offer & Auto-Fill
+                    </button>
+                    <div id="summarizeJobLoading" class="text-center mt-2 text-green-600 font-medium hidden">
+                        Analyzing job offer...
+                    </div>
+                    <pre id="summarizedJobOfferOutput" class="bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4 shadow-inner text-sm text-gray-800 whitespace-pre-wrap hidden">
+                        <!-- Summarized job offer will be displayed here -->
+                    </pre>
+                </div>
+
+                <div>
+                    <label for="resumeHighlights" class="block text-gray-700 text-sm font-semibold mb-2">
+                        My Resume Content <span class="text-red-500">*</span>
+                        <span class="text-gray-500 text-xs">(Paste your full resume text here)</span>
+                    </label>
+                    <textarea id="resumeHighlights" rows="10" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out shadow-sm" placeholder="Paste your full resume content (text from PDF, Word, or online document) here."></textarea>
+                    <button id="scanResumeBtn" class="mt-3 w-full bg-green-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition duration-300 ease-in-out shadow-md">
+                        Scan Resume
+                    </button>
+                    <div id="scanResumeLoading" class="text-center mt-2 text-green-600 font-medium hidden">
+                        Scanning resume...
+                    </div>
+                    <pre id="scannedResumeDetailsOutput" class="bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4 shadow-inner text-sm text-gray-800 whitespace-pre-wrap hidden">
+                        <!-- Scanned resume details will be displayed here -->
+                    </pre>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div>
+                    <label for="companyName" class="block text-gray-700 text-sm font-semibold mb-2">
+                        Target Company Name <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="companyName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out shadow-sm" placeholder="e.g., InnovateTech Solutions">
+                </div>
+                <div>
+                    <label for="jobTitle" class="block text-gray-700 text-sm font-semibold mb-2">
+                        Target Job Title <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="jobTitle" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out shadow-sm" placeholder="e.g., Senior Data Analyst">
+                </div>
+                <div>
+                    <label for="hiringManager" class="block text-gray-700 text-sm font-semibold mb-2">
+                        Hiring Manager's Name (Optional)
+                    </label>
+                    <input type="text" id="hiringManager" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out shadow-sm" placeholder="e.g., Ms. Emily Chen">
+                </div>
+                <div class="md:col-span-2 lg:col-span-3">
+                    <label for="jobSkillsNeeded" class="block text-gray-700 text-sm font-semibold mb-2">
+                        Job Skills Needed (Auto-filled from Job Description)
+                    </label>
+                    <input type="text" id="jobSkillsNeeded" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out shadow-sm" placeholder="e.g., 'data analysis', 'cloud computing', 'customer support'">
+                </div>
+                <div class="md:col-span-2 lg:col-span-3">
+                    <label for="desiredTone" class="block text-gray-700 text-sm font-semibold mb-2">
+                        Desired Tone <span class="text-red-500">*</span>
+                    </label>
+                    <select id="desiredTone" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out shadow-sm">
+                        <option value="Professional and enthusiastic">Professional and enthusiastic</option>
+                        <option value="Confident and results-oriented">Confident and results-oriented</option>
+                        <option value="Collaborative and innovative">Collaborative and innovative</option>
+                        <option value="Formal and direct">Formal and direct</option>
+                        <option value="Creative and engaging">Creative and engaging</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="generateBtn" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:from-blue-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                Generate Cover Letter
+            </button>
+
+            <div id="loadingIndicator" class="text-center mt-4 text-blue-600 font-medium hidden">
+                Generating your personalized cover letter... Please wait.
+            </div>
+
+            <div id="errorMessage" class="text-center mt-4 text-red-600 font-medium hidden">
+                An error occurred. Please try again.
+            </div>
+
+            <!-- Output Section -->
+            <div id="outputSection" class="mt-10 border-t border-gray-200 pt-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Generated Cover Letter</h2>
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 relative shadow-inner">
+                    <pre id="coverLetterOutput" class="whitespace-pre-wrap text-gray-800 text-sm leading-relaxed"></pre>
+                    <button id="copyBtn" class="absolute top-3 right-3 bg-blue-500 text-white p-2 rounded-full text-xs opacity-80 hover:opacity-100 transition duration-200 ease-in-out shadow-md">
+                        Copy
+                    </button>
+                    <span id="copyMessage" class="absolute top-12 right-3 text-xs text-green-600 hidden">Copied!</span>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-800 mt-8 mb-4">Skills to Focus On</h2>
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 shadow-inner">
+                    <p id="skillsToFocusOutput" class="text-gray-800 text-sm leading-relaxed"></p>
+                </div>
+
+                <h2 class="text-2xl font-bold text-gray-800 mt-8 mb-4">Prioritized Keywords</h2>
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 shadow-inner">
+                    <p id="keywordsOutput" class="text-gray-800 text-sm leading-relaxed"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CV Generator Section -->
+        <div id="cvGeneratorSection" class="tab-content hidden">
+            <div class="mb-8">
+                <label for="rawCvContent" class="block text-gray-700 text-sm font-semibold mb-2">
+                    Paste Your Raw CV Content Here <span class="text-red-500">*</span>
+                    <span class="text-gray-500 text-xs">(Copy and paste the full text from your existing CV/resume document.)</span>
+                </label>
+                <textarea id="rawCvContent" rows="15" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 ease-in-out shadow-sm" placeholder="Paste your CV content here. The AI will format it according to the provided model."></textarea>
+                <button id="generateCvBtn" class="mt-3 w-full bg-purple-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-600 focus:ring-offset-2 transition duration-300 ease-in-out transform hover:scale-105 shadow-md">
+                    Generate Formatted CV
+                </button>
+                <div id="generateCvLoading" class="text-center mt-4 text-purple-600 font-medium hidden">
+                    Generating your formatted CV... Please wait.
+                </div>
+                <div id="cvErrorMessage" class="text-center mt-4 text-red-600 font-medium hidden">
+                    An error occurred during CV generation. Please try again.
+                </div>
+            </div>
+
+            <!-- Generated CV Output -->
+            <div id="generatedCvOutputSection" class="mt-10 border-t border-gray-200 pt-8 hidden">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Generated CV</h2>
+                <div class="bg-gray-50 p-6 rounded-lg border border-gray-200 relative shadow-inner">
+                    <pre id="cvOutput" class="whitespace-pre-wrap text-gray-800 text-sm leading-relaxed cv-content"></pre>
+                    <button id="copyCvBtn" class="absolute top-3 right-3 bg-purple-500 text-white p-2 rounded-full text-xs opacity-80 hover:opacity-100 transition duration-200 ease-in-out shadow-md">
+                        Copy CV
+                    </button>
+                    <span id="copyCvMessage" class="absolute top-12 right-3 text-xs text-green-600 hidden">Copied!</span>
+                </div>
+                <p class="text-gray-600 text-sm mt-4">
+                    **Important Note:** While the AI strives for accuracy and adherence to the model's structure, please **carefully review** the generated CV for any discrepancies in content, formatting, or personal details before use. Exact font sizes, character spacing, and interline spacing from the PDF cannot be perfectly replicated in web browsers.
+                </p>
+            </div>
+        </div>
+
+
+        <!-- Footer with Personal Information -->
+        <footer class="mt-10 pt-6 border-t border-gray-200 text-center text-gray-600 text-sm">
+            <p>Aymen Abdellaoui</p>
+            <p>aymen.a@hotmail.com</p>
+            <p>Phone: +XXX XXX XXXX</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab elements
+        const coverLetterTab = document.getElementById('coverLetterTab');
+        const cvGeneratorTab = document.getElementById('cvGeneratorTab');
+        const coverLetterSection = document.getElementById('coverLetterSection');
+        const cvGeneratorSection = document.getElementById('cvGeneratorSection');
+
+        // Cover Letter Generator elements
+        const generateBtn = document.getElementById('generateBtn');
+        const summarizeJobBtn = document.getElementById('summarizeJobBtn');
+        const scanResumeBtn = document.getElementById('scanResumeBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const summarizeJobLoading = document.getElementById('summarizeJobLoading');
+        const scanResumeLoading = document.getElementById('scanResumeLoading');
+        const errorMessage = document.getElementById('errorMessage');
+        const outputSection = document.getElementById('outputSection');
+        const coverLetterOutput = document.getElementById('coverLetterOutput');
+        const skillsToFocusOutput = document.getElementById('skillsToFocusOutput');
+        const keywordsOutput = document.getElementById('keywordsOutput');
+        const summarizedJobOfferOutput = document.getElementById('summarizedJobOfferOutput');
+        const scannedResumeDetailsOutput = document.getElementById('scannedResumeDetailsOutput');
+        const companyNameInput = document.getElementById('companyName');
+        const jobTitleInput = document.getElementById('jobTitle');
+        const hiringManagerInput = document.getElementById('hiringManager');
+        const jobSkillsNeededInput = document.getElementById('jobSkillsNeeded');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyMessage = document.getElementById('copyMessage');
+
+        // CV Generator elements
+        const rawCvContent = document.getElementById('rawCvContent');
+        const generateCvBtn = document.getElementById('generateCvBtn');
+        const generateCvLoading = document.getElementById('generateCvLoading');
+        const cvErrorMessage = document.getElementById('cvErrorMessage');
+        const generatedCvOutputSection = document.getElementById('generatedCvOutputSection');
+        const cvOutput = document.getElementById('cvOutput');
+        const copyCvBtn = document.getElementById('copyCvBtn');
+        const copyCvMessage = document.getElementById('copyCvMessage');
+
+
+        // --- Tab Switching Logic ---
+        coverLetterTab.addEventListener('click', () => {
+            coverLetterTab.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            coverLetterTab.classList.add('bg-blue-500', 'text-white');
+            cvGeneratorTab.classList.remove('bg-blue-500', 'text-white');
+            cvGeneratorTab.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+
+            coverLetterSection.classList.remove('hidden');
+            cvGeneratorSection.classList.add('hidden');
+        });
+
+        cvGeneratorTab.addEventListener('click', () => {
+            cvGeneratorTab.classList.remove('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+            cvGeneratorTab.classList.add('bg-blue-500', 'text-white');
+            coverLetterTab.classList.remove('bg-blue-500', 'text-white');
+            coverLetterTab.classList.add('bg-gray-200', 'text-gray-700', 'hover:bg-gray-300');
+
+            cvGeneratorSection.classList.remove('hidden');
+            coverLetterSection.classList.add('hidden');
+        });
+
+
+        // --- Cover Letter Generator Event Listeners ---
+        generateBtn.addEventListener('click', generateCoverLetter);
+        summarizeJobBtn.addEventListener('click', summarizeJobOffer);
+        scanResumeBtn.addEventListener('click', scanResume);
+        copyBtn.addEventListener('click', copyCoverLetter);
+
+        // --- CV Generator Event Listeners ---
+        generateCvBtn.addEventListener('click', generateFormattedCv);
+        copyCvBtn.addEventListener('click', copyFormattedCv);
+
+
+        // --- Cover Letter Generator Functions ---
+        async function summarizeJobOffer() {
+            const jobDescription = document.getElementById('jobDescription').value;
+            if (!jobDescription) {
+                errorMessage.textContent = 'Please paste the Job Description text to summarize.';
+                errorMessage.classList.remove('hidden');
+                summarizedJobOfferOutput.classList.add('hidden');
+                return;
+            }
+            errorMessage.classList.add('hidden');
+            summarizeJobLoading.classList.remove('hidden');
+            summarizedJobOfferOutput.classList.add('hidden');
+            summarizedJobOfferOutput.textContent = '';
+
+            try {
+                const prompt = `Analyze the following job description text. Provide:
+1.  A concise summary of the job offer (approximately 1/4 of original size), highlighting:
+    - Pertinent Needed Skills (list)
+    - Experience Levels (e.g., Junior, Mid-level, Senior, X years)
+    - Job Mode (e.g., remote, hybrid, on-site)
+    - Required Languages (list with proficiency if specified)
+    - Mandatory Certifications or Diplomas (list)
+2.  Specific data points for automation. If a piece of information cannot be found, state "N/A".
+    - Company Name: [Extracted Company Name]
+    - Job Title: [Extracted Job Title]
+    - Hiring Manager Name: [Extracted Hiring Manager Name or "N/A"]
+    - Job Skills List: [Numbered list of 5-10 short phrases or technical words, extracted directly from the job description]
+
+Job Description:
+${jobDescription}
+
+Please use the following exact delimiters for the automation data. Ensure the numbered list for Job Skills List is clear and concise.
+---SUMMARY_START---
+[Summary text here]
+---SUMMARY_END---
+---COMPANY_NAME_START---
+[Company Name here]
+---COMPANY_NAME_END---
+---JOB_TITLE_START---
+[Job Title here]
+---JOB_TITLE_END---
+---HIRING_MANAGER_START---
+[Hiring Manager Name here or N/A]
+---HIRING_MANAGER_END---
+---JOB_SKILLS_LIST_START---
+[Numbered list of skills here]
+---JOB_SKILLS_LIST_END---
+`;
+
+                let chatHistory = [];
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+                const payload = { contents: chatHistory };
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    const fullText = result.candidates[0].content.parts[0].text;
+
+                    // Parse the response using delimiters
+                    const getSectionContent = (text, startDelimiter, endDelimiter) => {
+                        const startIndex = text.indexOf(startDelimiter);
+                        const endIndex = text.indexOf(endDelimiter);
+                        if (startIndex !== -1 && endIndex !== -1 && endIndex > startIndex) {
+                            return text.substring(startIndex + startDelimiter.length, endIndex).trim();
+                        }
+                        return '';
+                    };
+
+                    const summary = getSectionContent(fullText, '---SUMMARY_START---', '---SUMMARY_END---');
+                    const companyName = getSectionContent(fullText, '---COMPANY_NAME_START---', '---COMPANY_NAME_END---');
+                    const jobTitle = getSectionContent(fullText, '---JOB_TITLE_START---', '---JOB_TITLE_END---');
+                    const hiringManager = getSectionContent(fullText, '---HIRING_MANAGER_START---', '---HIRING_MANAGER_END---');
+                    const jobSkillsList = getSectionContent(fullText, '---JOB_SKILLS_LIST_START---', '---JOB_SKILLS_LIST_END---');
+
+                    // Populate the UI fields
+                    summarizedJobOfferOutput.textContent = summary || 'Could not extract summary.';
+                    companyNameInput.value = companyName !== 'N/A' ? companyName : '';
+                    jobTitleInput.value = jobTitle !== 'N/A' ? jobTitle : '';
+                    hiringManagerInput.value = hiringManager !== 'N/A' ? hiringManager : '';
+                    jobSkillsNeededInput.value = jobSkillsList || '';
+
+
+                    summarizedJobOfferOutput.classList.remove('hidden');
+                } else {
+                    errorMessage.textContent = 'Failed to summarize job offer. Unexpected AI response.';
+                    errorMessage.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error summarizing job offer:', error);
+                errorMessage.textContent = 'An error occurred while summarizing the job offer. Please try again.';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                summarizeJobLoading.classList.add('hidden');
+            }
+        }
+
+        async function scanResume() {
+            const resumeContent = document.getElementById('resumeHighlights').value;
+            if (!resumeContent) {
+                errorMessage.textContent = 'Please paste your Resume Content to scan.';
+                errorMessage.classList.remove('hidden');
+                scannedResumeDetailsOutput.classList.add('hidden');
+                return;
+            }
+            errorMessage.classList.add('hidden');
+            scanResumeLoading.classList.remove('hidden');
+            scannedResumeDetailsOutput.classList.add('hidden');
+            scannedResumeDetailsOutput.textContent = '';
+
+            try {
+                const prompt = `Analyze the following resume content and provide a concise summary, approximately 1/4 of the initial size. Highlight the most pertinent details in separated rubrics:
+- Most Pertinent Skills (list of words/short phrases)
+- Key Experience Highlights (summary of roles, companies, and key achievements)
+- Diplomas (education history: degrees, institutions, dates)
+- Certifications (list)
+- Language Skills (list with proficiency levels)
+
+Resume Content:
+${resumeContent}
+
+Please use clear headings for each rubric and ensure the summary is highly pertinent and accurate.`;
+
+                let chatHistory = [];
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+                const payload = { contents: chatHistory };
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    scannedResumeDetailsOutput.textContent = result.candidates[0].content.parts[0].text;
+                    scannedResumeDetailsOutput.classList.remove('hidden');
+                } else {
+                    errorMessage.textContent = 'Failed to scan resume. Unexpected AI response.';
+                    errorMessage.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error scanning resume:', error);
+                errorMessage.textContent = 'An error occurred while scanning the resume. Please try again.';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                scanResumeLoading.classList.add('hidden');
+            }
+        }
+
+        async function generateCoverLetter() {
+            const jobDescription = document.getElementById('jobDescription').value;
+            const resumeHighlights = document.getElementById('resumeHighlights').value;
+            const companyName = document.getElementById('companyName').value;
+            const jobTitle = document.getElementById('jobTitle').value;
+            const hiringManager = document.getElementById('hiringManager').value;
+            const jobSkillsNeeded = document.getElementById('jobSkillsNeeded').value;
+            const desiredTone = document.getElementById('desiredTone').value;
+
+            // Basic validation
+            if (!jobDescription || !resumeHighlights || !companyName || !jobTitle || !desiredTone) {
+                errorMessage.textContent = 'Please fill in all required fields (marked with *)';
+                errorMessage.classList.remove('hidden');
+                outputSection.classList.add('hidden');
+                return;
+            } else {
+                errorMessage.classList.add('hidden');
+            }
+
+            loadingIndicator.classList.remove('hidden');
+            outputSection.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+            coverLetterOutput.textContent = '';
+            skillsToFocusOutput.textContent = '';
+            keywordsOutput.textContent = '';
+            copyMessage.classList.add('hidden');
+
+            try {
+                const prompt = `You are an expert Cover Letter Optimization Specialist. Your primary goal is to generate a highly effective cover letter that maximizes my chances of passing Applicant Tracking Systems (ATS) and significantly reduces the likelihood of early-stage rejection by human recruiters.
+
+Here is the information you need:
+
+1.  **Job Description (Full Text):**
+    ${jobDescription}
+
+2.  **My Key Resume Highlights (Summary of most relevant skills, experiences, and quantifiable achievements):**
+    ${resumeHighlights}
+
+3.  **Target Company Name:** ${companyName}
+
+4.  **Target Job Title:** ${jobTitle}
+
+5.  **Hiring Manager's Name (if known, otherwise leave blank):** ${hiringManager}
+
+6.  **Job Skills Needed (small phrases/keywords, if provided):** ${jobSkillsNeeded}
+
+7.  **My Desired Tone:** ${desiredTone}
+
+Your Task:
+
+Generate a one-page cover letter (approx. 300-400 words) that adheres to standard business letter format and achieves the following:
+
+* **ATS Optimization:**
+    * Analyze the job description (and 'Job Skills Needed' if provided) to identify all critical keywords, phrases, and required qualifications.
+    * Integrate these keywords *naturally and contextually* throughout the letter, avoiding keyword stuffing. The letter must read smoothly and persuasively to a human.
+    * Prioritize the most frequently mentioned and explicitly required skills/experiences from the JD.
+* **Human Readability & Engagement:**
+    * Craft a compelling introduction that immediately grabs attention and states my strong interest in *this specific role* at *this specific company*.
+    * Showcase my most relevant skills and quantifiable achievements from my resume highlights, directly linking them to the job's requirements and the company's needs.
+    * Demonstrate genuine interest in the company by referencing specific aspects of their mission, values, recent projects, or achievements (as implied by the JD or general knowledge).
+    * Maintain the specified desired tone throughout the letter.
+    * Ensure impeccable grammar, spelling, and punctuation.
+* **Structure:**
+    * Standard business letter format (your contact info, date, their contact info, salutation, intro, body paragraphs, closing, signature).
+    * Body paragraphs should connect my experience to the job's responsibilities and the company's goals.
+    * Conclude with a clear call to action, expressing eagerness for an interview.
+
+After generating the letter, please provide the following, separated by clear delimiters:
+
+---SKILLS_TO_FOCUS_ON---
+* **Skills to Focus On:** Based on the Job Description and my Resume Highlights, identify 3-5 key skills from my resume that I should specifically emphasize to best fit this job's needs. Present this as a bulleted list of words/short phrases.
+
+---KEYWORDS_AND_EXPLANATION---
+* **Top 5-7 Keywords/Phrases:** List the most critical keywords/phrases from the job description that you prioritized for integration into the cover letter.
+* **Brief Explanation:** Explain *why* this letter is optimized for ATS (e.g., "integrated X keywords in Y contexts").
+`;
+
+                let chatHistory = [];
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+                const payload = { contents: chatHistory };
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    const fullText = result.candidates[0].content.parts[0].text;
+
+                    // Split the response using the new delimiters
+                    const partsSkills = fullText.split('---SKILLS_TO_FOCUS_ON---');
+                    let coverLetter = partsSkills[0].trim();
+                    let skillsAndKeywordsSection = '';
+
+                    if (partsSkills.length > 1) {
+                        skillsAndKeywordsSection = partsSkills[1].trim();
+                    }
+
+                    const partsKeywords = skillsAndKeywordsSection.split('---KEYWORDS_AND_EXPLANATION---');
+                    let skillsToFocus = 'Could not extract specific skills to focus on.';
+                    let keywordsAndExplanation = 'Could not extract specific keywords and explanation.';
+
+                    if (partsKeywords.length > 1) {
+                        skillsToFocus = partsKeywords[0].trim();
+                        keywordsAndExplanation = partsKeywords[1].trim();
+                    } else {
+                        skillsToFocus = skillsAndKeywordsSection;
+                    }
+
+                    coverLetterOutput.textContent = coverLetter;
+                    skillsToFocusOutput.textContent = skillsToFocus;
+                    keywordsOutput.textContent = keywordsAndExplanation;
+                    outputSection.classList.remove('hidden');
+                } else {
+                    errorMessage.textContent = 'Failed to generate cover letter. Unexpected AI response structure.';
+                    errorMessage.classList.remove('hidden');
+                }
+
+            } catch (error) {
+                console.error('Error generating cover letter:', error);
+                errorMessage.textContent = 'An error occurred while communicating with the AI. Please try again later.';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                loadingIndicator.classList.add('hidden');
+            }
+        }
+
+        function copyCoverLetter() {
+            const textToCopy = coverLetterOutput.textContent;
+            if (textToCopy) {
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = textToCopy;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand('copy');
+                    copyMessage.classList.remove('hidden');
+                    setTimeout(() => copyMessage.classList.add('hidden'), 2000);
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    errorMessage.textContent = 'Failed to copy text. Please copy manually.';
+                    errorMessage.classList.remove('hidden');
+                } finally {
+                    document.body.removeChild(tempTextArea);
+                }
+            }
+        }
+
+        // --- CV Generator Functions ---
+        async function generateFormattedCv() {
+            const rawCvContentText = rawCvContent.value;
+            if (!rawCvContentText) {
+                cvErrorMessage.textContent = 'Please paste your raw CV content to generate a formatted CV.';
+                cvErrorMessage.classList.remove('hidden');
+                generatedCvOutputSection.classList.add('hidden');
+                return;
+            }
+            cvErrorMessage.classList.add('hidden');
+            generateCvLoading.classList.remove('hidden');
+            generatedCvOutputSection.classList.add('hidden');
+            cvOutput.innerHTML = ''; // Clear previous content
+
+            try {
+                // The prompt is designed to mimic the structure of the provided PDF CV.
+                const prompt = `Based on the following raw CV content, generate a formatted CV.
+                Strictly adhere to the following section structure and formatting style, similar to a professional resume.
+                For each section, extract and present the most pertinent information concisely.
+                Do not include any introductory or concluding remarks outside of the CV content itself.
+
+                **CV Structure to follow (mimicking the provided PDF model):**
+
+                **Header:**
+                - Full Name (e.g., AYMEN ABDELLAOUI)
+                - Professional Title (e.g., Senior IT Project Manager)
+                - Contact Information (Location, Email, Phone, LinkedIn URL)
+
+                **SUMMARY:**
+                - A concise paragraph summarizing overall experience and value proposition.
+
+                **CERTIFICATIONS & SKILLS:**
+                - **Project Management & Methodologies:** List certifications and methodologies (e.g., PMP, Agile, Scrum, Kanban, Six Sigma).
+                - **Tools & Software:** List relevant software and project management tools (e.g., MS Project, Jira, Trello, Confluence, SAGE, SAP, QAD, Ms Dynamics, CRM, R-MES, WMS).
+                - **Programming Languages:** List languages (e.g., C, C#, Java, Python, WinDev, VB, Progress).
+                - **Databases:** List databases (e.g., Oracle, SQL, MySql, Warehouse, Ms Access).
+
+                **PROFESSIONAL EXPERIENCES:**
+                - For each role:
+                    - **Job Title | Company Name**
+                    - *Location - Dates (e.g., Tunis - Tunisia | May 2017 - Now days)*
+                    - Bullet points (3-5 per role) describing quantifiable achievements and key responsibilities. Start with strong action verbs.
+
+                **EDUCATION:**
+                - For each degree:
+                    - **Degree Name | Institution Name**
+                    - *Location - Dates (e.g., Sfax - Tunisia | Sep2006-Jun2008)*
+
+                **VOLUNTEERING & EXTRAPROFESSIONALS ACTIVITIES:**
+                - List activities with brief descriptions and dates/duration if available.
+
+                **LANGUAGES:**
+                - List languages with proficiency levels if known (e.g., English - Fluent, French - Professional, Arabic - Native).
+
+                Raw CV Content to Format:
+                ${rawCvContentText}
+
+                Please ensure strict adherence to the requested headings and sub-headings.
+                Present the output as plain text formatted with Markdown for readability, using bullet points where appropriate.
+                Do not include any conversational text or explanations outside of the formatted CV itself.
+                Verify the content twice for accuracy against the provided raw text.
+                `;
+
+                let chatHistory = [];
+                chatHistory.push({ role: "user", parts: [{ text: prompt }] });
+
+                const payload = { contents: chatHistory };
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    cvOutput.textContent = result.candidates[0].content.parts[0].text; // Use textContent to preserve markdown
+                    generatedCvOutputSection.classList.remove('hidden');
+                } else {
+                    cvErrorMessage.textContent = 'Failed to generate CV. Unexpected AI response.';
+                    cvErrorMessage.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Error generating CV:', error);
+                cvErrorMessage.textContent = 'An error occurred while communicating with the AI. Please try again later.';
+                cvErrorMessage.classList.remove('hidden');
+            } finally {
+                generateCvLoading.classList.add('hidden');
+            }
+        }
+
+        function copyFormattedCv() {
+            const textToCopy = cvOutput.textContent;
+            if (textToCopy) {
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = textToCopy;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                try {
+                    document.execCommand('copy');
+                    copyCvMessage.classList.remove('hidden');
+                    setTimeout(() => copyCvMessage.classList.add('hidden'), 2000);
+                } catch (err) {
+                    console.error('Failed to copy text: ', err);
+                    cvErrorMessage.textContent = 'Failed to copy text. Please copy manually.';
+                    cvErrorMessage.classList.remove('hidden');
+                } finally {
+                    document.body.removeChild(tempTextArea);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
